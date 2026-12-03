@@ -1,0 +1,315 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'rdwanwannn@gmail.com'
+      );
+    }
+
+    function isValidClassroomSettings(data) {
+      return data.keys().hasAll(['id', 'quizAccessOpen', 'requireRegisteredStudent', 'classAnnouncement', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'quizAccessOpen', 'requireRegisteredStudent', 'classAnnouncement', 'updatedAt']) &&
+        data.id == 'global' &&
+        data.quizAccessOpen is bool &&
+        data.requireRegisteredStudent is bool &&
+        data.classAnnouncement is string &&
+        data.classAnnouncement.size() <= 500 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChapterConfig(data) {
+      return data.keys().hasAll(['chapterId', 'difficulty', 'status', 'updatedAt']) &&
+        data.keys().hasOnly(['chapterId', 'difficulty', 'status', 'updatedAt']) &&
+        data.chapterId is string &&
+        data.chapterId.size() >= 5 &&
+        data.chapterId.size() <= 16 &&
+        data.chapterId.matches('^bab-[1-4]$') &&
+        data.difficulty in ['Mudah', 'Sedang', 'Sulit'] &&
+        data.status in ['Aktif', 'Tidak Aktif'] &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudentRecord(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'username', 'normalizedUsername', 'kelas', 'status', 'teacherNote', 'joinedAt', 'lastActiveAt']) &&
+        data.keys().hasOnly(['id', 'ownerUid', 'username', 'normalizedUsername', 'kelas', 'status', 'teacherNote', 'joinedAt', 'lastActiveAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerUid) &&
+        data.username is string &&
+        data.username.size() >= 2 &&
+        data.username.size() <= 50 &&
+        data.normalizedUsername is string &&
+        data.normalizedUsername.size() >= 2 &&
+        data.normalizedUsername.size() <= 50 &&
+        data.kelas is string &&
+        data.kelas.size() >= 1 &&
+        data.kelas.size() <= 30 &&
+        data.status in ['Aktif', 'Diblokir'] &&
+        data.teacherNote is string &&
+        data.teacherNote.size() <= 300 &&
+        data.joinedAt is timestamp &&
+        data.lastActiveAt is timestamp;
+    }
+
+    function isValidWhitelistEntry(data) {
+      return data.keys().hasAll(['slug', 'username', 'normalizedUsername', 'allowed', 'updatedAt']) &&
+        data.keys().hasOnly(['slug', 'username', 'normalizedUsername', 'allowed', 'updatedAt']) &&
+        isValidId(data.slug) &&
+        data.username is string &&
+        data.username.size() >= 2 &&
+        data.username.size() <= 50 &&
+        data.normalizedUsername is string &&
+        data.normalizedUsername.size() >= 2 &&
+        data.normalizedUsername.size() <= 50 &&
+        data.allowed is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQuizResult(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'studentName', 'normalizedStudentName',
+          'chapterId', 'chapterTitle', 'difficulty',
+          'correctCount', 'wrongCount', 'totalQuestions',
+          'totalPoints', 'percentageScore', 'totalTimeSeconds',
+          'completedAt', 'answers'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'studentName', 'normalizedStudentName',
+          'chapterId', 'chapterTitle', 'difficulty',
+          'correctCount', 'wrongCount', 'totalQuestions',
+          'totalPoints', 'percentageScore', 'totalTimeSeconds',
+          'completedAt', 'answers'
+        ]) &&
+        isValidId(data.id) &&
+        data.id.size() >= 4 &&
+        isValidId(data.ownerUid) &&
+        data.studentName is string &&
+        data.studentName.size() >= 2 &&
+        data.studentName.size() <= 50 &&
+        data.normalizedStudentName is string &&
+        data.normalizedStudentName.size() >= 2 &&
+        data.normalizedStudentName.size() <= 50 &&
+        data.chapterId is string &&
+        data.chapterId.size() >= 5 &&
+        data.chapterId.size() <= 16 &&
+        data.chapterId.matches('^bab-[1-4]$') &&
+        data.chapterTitle is string &&
+        data.chapterTitle.size() >= 3 &&
+        data.chapterTitle.size() <= 150 &&
+        data.difficulty in ['Mudah', 'Sedang', 'Sulit'] &&
+        data.correctCount is int &&
+        data.correctCount >= 0 &&
+        data.correctCount <= 20 &&
+        data.wrongCount is int &&
+        data.wrongCount >= 0 &&
+        data.wrongCount <= 20 &&
+        data.totalQuestions is int &&
+        data.totalQuestions >= 1 &&
+        data.totalQuestions <= 20 &&
+        (data.totalPoints is int || data.totalPoints is float) &&
+        data.totalPoints >= 0 &&
+        data.totalPoints <= 500 &&
+        (data.percentageScore is int || data.percentageScore is float) &&
+        data.percentageScore >= 0 &&
+        data.percentageScore <= 90 &&
+        data.totalTimeSeconds is int &&
+        data.totalTimeSeconds >= 0 &&
+        data.totalTimeSeconds <= 3600 &&
+        data.completedAt is timestamp &&
+        data.answers is list &&
+        data.answers.size() <= 10 &&
+        (data.answers.size() == 0 || data.answers[0] is map);
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'studentName', 'chapterId', 'chapterTitle',
+          'difficulty', 'correctCount', 'totalQuestions', 'totalPoints',
+          'percentageScore', 'totalTimeSeconds', 'visibility', 'completedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerUid', 'studentName', 'chapterId', 'chapterTitle',
+          'difficulty', 'correctCount', 'totalQuestions', 'totalPoints',
+          'percentageScore', 'totalTimeSeconds', 'visibility', 'completedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id.size() >= 4 &&
+        isValidId(data.ownerUid) &&
+        data.studentName is string &&
+        data.studentName.size() >= 2 &&
+        data.studentName.size() <= 50 &&
+        data.chapterId is string &&
+        data.chapterId.size() >= 5 &&
+        data.chapterId.size() <= 16 &&
+        data.chapterId.matches('^bab-[1-4]$') &&
+        data.chapterTitle is string &&
+        data.chapterTitle.size() >= 3 &&
+        data.chapterTitle.size() <= 150 &&
+        data.difficulty in ['Mudah', 'Sedang', 'Sulit'] &&
+        data.correctCount is int &&
+        data.correctCount >= 0 &&
+        data.correctCount <= 20 &&
+        data.totalQuestions is int &&
+        data.totalQuestions >= 1 &&
+        data.totalQuestions <= 20 &&
+        (data.totalPoints is int || data.totalPoints is float) &&
+        data.totalPoints >= 0 &&
+        data.totalPoints <= 500 &&
+        (data.percentageScore is int || data.percentageScore is float) &&
+        data.percentageScore >= 0 &&
+        data.percentageScore <= 90 &&
+        data.totalTimeSeconds is int &&
+        data.totalTimeSeconds >= 0 &&
+        data.totalTimeSeconds <= 3600 &&
+        data.visibility == 'class' &&
+        data.completedAt is timestamp;
+    }
+
+    function isStudentAllowedToSubmitQuiz() {
+      return (!exists(/databases/$(database)/documents/students/$(request.auth.uid)) ||
+              get(/databases/$(database)/documents/students/$(request.auth.uid)).data.status != 'Diblokir') &&
+             (!exists(/databases/$(database)/documents/classroomSettings/global) ||
+              get(/databases/$(database)/documents/classroomSettings/global).data.quizAccessOpen != false);
+    }
+
+    // Admins (managed out-of-band; readable by self/admin)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Global Classroom Settings
+    match /classroomSettings/{settingId} {
+      allow get: if isSignedIn() && settingId == 'global';
+      allow list: if false;
+      allow create: if isAdmin() &&
+        settingId == 'global' &&
+        isValidClassroomSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        settingId == 'global' &&
+        isValidClassroomSettings(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['quizAccessOpen', 'requireRegisteredStudent', 'classAnnouncement', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Chapter Configs
+    match /chapterConfigs/{chapterId} {
+      allow get: if isSignedIn() && isValidId(chapterId) && chapterId.matches('^bab-[1-4]$');
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(chapterId) &&
+        chapterId.matches('^bab-[1-4]$') &&
+        isValidChapterConfig(incoming()) &&
+        incoming().chapterId == chapterId &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(chapterId) &&
+        chapterId.matches('^bab-[1-4]$') &&
+        isValidChapterConfig(incoming()) &&
+        incoming().chapterId == existing().chapterId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['difficulty', 'status', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Student Roster Records (PII-free)
+    match /students/{studentId} {
+      allow get: if isSignedIn() && isValidId(studentId) && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid);
+      allow create: if isEmailVerified() &&
+        isValidId(studentId) &&
+        isValidStudentRecord(incoming()) &&
+        incoming().id == studentId &&
+        incoming().joinedAt == request.time &&
+        incoming().lastActiveAt == request.time &&
+        (
+          isAdmin() ||
+          (studentId == request.auth.uid && incoming().ownerUid == request.auth.uid && incoming().status == 'Aktif' && incoming().teacherNote == '')
+        );
+      allow update: if isEmailVerified() &&
+        isValidId(studentId) &&
+        isValidStudentRecord(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().joinedAt == existing().joinedAt &&
+        incoming().lastActiveAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'normalizedUsername', 'kelas', 'status', 'teacherNote', 'ownerUid', 'lastActiveAt'])) ||
+          (existing().ownerUid == request.auth.uid && incoming().ownerUid == existing().ownerUid && incoming().status == existing().status && incoming().teacherNote == existing().teacherNote && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'normalizedUsername', 'kelas', 'lastActiveAt']))
+        );
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    // Registered Student Allowlist (managed by Guru Kelas)
+    match /registeredWhitelist/{slug} {
+      allow get: if isSignedIn() && isValidId(slug);
+      allow list: if isAdmin() && existing().allowed is bool;
+      allow create, update: if isAdmin() &&
+        isValidId(slug) &&
+        isValidWhitelistEntry(incoming()) &&
+        incoming().slug == slug &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(slug);
+    }
+
+    // Student Quiz Results
+    match /quizResults/{resultId} {
+      allow get: if isSignedIn() && isValidId(resultId) && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid);
+      allow create: if isEmailVerified() &&
+        isValidId(resultId) &&
+        isValidQuizResult(incoming()) &&
+        incoming().id == resultId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().completedAt == request.time &&
+        isStudentAllowedToSubmitQuiz() &&
+        existsAfter(/databases/$(database)/documents/leaderboard/$(resultId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(resultId);
+    }
+
+    // Public Class Leaderboard (PII-free projection)
+    match /leaderboard/{resultId} {
+      allow get: if isSignedIn() && isValidId(resultId);
+      allow list: if isSignedIn() && existing().visibility == 'class';
+      allow create: if isEmailVerified() &&
+        isValidId(resultId) &&
+        isValidLeaderboardEntry(incoming()) &&
+        incoming().id == resultId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().completedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/quizResults/$(resultId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(resultId);
+    }
+  }
+}

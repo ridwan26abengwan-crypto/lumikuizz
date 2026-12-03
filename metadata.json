@@ -1,0 +1,8 @@
+{
+  "name": "Lumikuis — Platform Pembelajaran & Arena Kuis Interaktif",
+  "description": "Platform pembelajaran modern bergaya dark glassmorphism dengan Buku Materi, Glosarium interaktif, Zona Kuis 3D berwaktu, dan Dashboard Admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

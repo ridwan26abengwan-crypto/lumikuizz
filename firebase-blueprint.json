@@ -1,0 +1,382 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Guru Kelas administrator record mapped by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Guru Kelas"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt"]
+    },
+    "ClassroomControlSettings": {
+      "title": "ClassroomControlSettings",
+      "description": "Global class-wide settings controlled by Guru Kelas.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["global"]
+        },
+        "quizAccessOpen": {
+          "type": "boolean"
+        },
+        "requireRegisteredStudent": {
+          "type": "boolean"
+        },
+        "classAnnouncement": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "quizAccessOpen", "requireRegisteredStudent", "classAnnouncement", "updatedAt"]
+    },
+    "ChapterConfig": {
+      "title": "ChapterConfig",
+      "description": "Default difficulty and active/locked status for each chapter configured by Guru Kelas.",
+      "type": "object",
+      "properties": {
+        "chapterId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 16,
+          "pattern": "^bab-[1-4]$"
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Mudah", "Sedang", "Sulit"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Aktif", "Tidak Aktif"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["chapterId", "difficulty", "status", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Student roster profile synced from student devices to the teacher admin panel without PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "normalizedUsername": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "kelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Aktif", "Diblokir"]
+        },
+        "teacherNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "username",
+        "normalizedUsername",
+        "kelas",
+        "status",
+        "teacherNote",
+        "joinedAt",
+        "lastActiveAt"
+      ]
+    },
+    "RegisteredWhitelistEntry": {
+      "title": "RegisteredWhitelistEntry",
+      "description": "Normalized username allowlist entry created by Guru Kelas when requireRegisteredStudent is active.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "normalizedUsername": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slug", "username", "normalizedUsername", "allowed", "updatedAt"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Completed student quiz attempt synced to Firestore for teacher review.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "normalizedStudentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "chapterId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 16,
+          "pattern": "^bab-[1-4]$"
+        },
+        "chapterTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Mudah", "Sedang", "Sulit"]
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "wrongCount": {
+          "type": "number"
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "totalPoints": {
+          "type": "number"
+        },
+        "percentageScore": {
+          "type": "number"
+        },
+        "totalTimeSeconds": {
+          "type": "number"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "answers": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "studentName",
+        "normalizedStudentName",
+        "chapterId",
+        "chapterTitle",
+        "difficulty",
+        "correctCount",
+        "wrongCount",
+        "totalQuestions",
+        "totalPoints",
+        "percentageScore",
+        "totalTimeSeconds",
+        "completedAt",
+        "answers"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "PII-free Top Scorers entry paired atomically with a QuizResult for class leaderboard display.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "chapterId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 16,
+          "pattern": "^bab-[1-4]$"
+        },
+        "chapterTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Mudah", "Sedang", "Sulit"]
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "totalPoints": {
+          "type": "number"
+        },
+        "percentageScore": {
+          "type": "number"
+        },
+        "totalTimeSeconds": {
+          "type": "number"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["class"]
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "studentName",
+        "chapterId",
+        "chapterTitle",
+        "difficulty",
+        "correctCount",
+        "totalQuestions",
+        "totalPoints",
+        "percentageScore",
+        "totalTimeSeconds",
+        "visibility",
+        "completedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Admin role membership documents."
+    },
+    "/classroomSettings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/ClassroomControlSettings"
+      },
+      "description": "Global class configuration document at settingId='global'."
+    },
+    "/chapterConfigs/{chapterId}": {
+      "schema": {
+        "$ref": "#/entities/ChapterConfig"
+      },
+      "description": "Chapter difficulty and lock status per chapter."
+    },
+    "/students/{studentId}": {
+      "schema": {
+        "$ref": "#/entities/StudentRecord"
+      },
+      "description": "Student roster and teacher status/notes."
+    },
+    "/registeredWhitelist/{slug}": {
+      "schema": {
+        "$ref": "#/entities/RegisteredWhitelistEntry"
+      },
+      "description": "Normalized username allowlist managed by Guru Kelas."
+    },
+    "/quizResults/{resultId}": {
+      "schema": {
+        "$ref": "#/entities/QuizResult"
+      },
+      "description": "Full quiz attempt records with answer breakdowns."
+    },
+    "/leaderboard/{resultId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Publicly queryable (signed-in class) Top Scorers projection without answer breakdowns or PII."
+    }
+  }
+}

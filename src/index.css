@@ -1,0 +1,278 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(150deg, #0b0d17 0%, #141222 48%, #1c1220 100%);
+    color: #f8fafc;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Nusantara Geometric Motif Backdrop */
+.nusantara-pattern {
+  background-image: radial-gradient(rgba(251, 191, 36, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(239, 68, 68, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: 0 0, 18px 18px;
+}
+
+/* Nusantara Dark Glassmorphism Surfaces */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(251, 191, 36, 0.14);
+}
+
+.glass-panel-elevated {
+  background: rgba(18, 17, 31, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
+}
+
+/* Comfortable Dark Reading Mode for prolonged study */
+.reading-comfort-surface {
+  background: rgba(20, 19, 32, 0.9);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+  color: #e2e8f0;
+}
+
+/* Garuda Gold & Crimson luminous accent for Pengertian BAB */
+.luminous-concept-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.11) 0%, rgba(245, 158, 11, 0.08) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 36px -18px rgba(245, 158, 11, 0.32);
+}
+
+/* Feature-specific interactive effects */
+.feature-card-materi {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.feature-card-materi:hover {
+  transform: translateY(-3px);
+  border-color: rgba(251, 191, 36, 0.42);
+  background-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 12px 28px -14px rgba(251, 191, 36, 0.32);
+}
+
+.glossary-flashcard {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+.glossary-flashcard:hover {
+  transform: translateY(-4px) scale(1.01);
+}
+.glossary-flashcard:active {
+  transform: scale(0.985);
+}
+
+/* Smooth chapter card hover lift */
+.chapter-hover-card {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.chapter-hover-card:hover {
+  transform: translateY(-4px);
+}
+
+/* 3D Tactile Neon Option Cards */
+.option-card-3d {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease;
+}
+
+.option-card-3d:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.option-card-3d:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.option-a {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.92) 0%, rgba(29, 78, 216, 0.95) 100%);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  border-bottom: 5px solid #1e40af;
+  box-shadow: 0 10px 26px -10px rgba(37, 99, 235, 0.6);
+}
+.option-a:hover:not(:disabled) {
+  box-shadow: 0 14px 30px -8px rgba(59, 130, 246, 0.78);
+}
+
+.option-b {
+  background: linear-gradient(180deg, rgba(5, 150, 105, 0.92) 0%, rgba(4, 120, 87, 0.95) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-bottom: 5px solid #065f46;
+  box-shadow: 0 10px 26px -10px rgba(5, 150, 105, 0.58);
+}
+.option-b:hover:not(:disabled) {
+  box-shadow: 0 14px 30px -8px rgba(16, 185, 129, 0.75);
+}
+
+.option-c {
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.92) 0%, rgba(180, 83, 9, 0.95) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-bottom: 5px solid #92400e;
+  box-shadow: 0 10px 26px -10px rgba(217, 119, 6, 0.58);
+}
+.option-c:hover:not(:disabled) {
+  box-shadow: 0 14px 30px -8px rgba(245, 158, 11, 0.75);
+}
+
+.option-d {
+  background: linear-gradient(180deg, rgba(225, 29, 72, 0.92) 0%, rgba(190, 18, 60, 0.95) 100%);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  border-bottom: 5px solid #9f1239;
+  box-shadow: 0 10px 26px -10px rgba(225, 29, 72, 0.58);
+}
+.option-d:hover:not(:disabled) {
+  box-shadow: 0 14px 30px -8px rgba(244, 63, 94, 0.75);
+}
+
+/* Gentle Shake for Wrong Answer */
+@keyframes gentle-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: gentle-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Streak Pop Effect */
+@keyframes streak-pop {
+  0% { transform: scale(0.85); opacity: 0.5; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.animate-streak-pop {
+  animation: streak-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Critical Timer Flash (< 5 seconds) */
+@keyframes timer-critical-flash {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.8)); }
+  50% { opacity: 0.55; filter: drop-shadow(0 0 2px rgba(244, 63, 94, 0.35)); }
+}
+
+.animate-timer-critical {
+  animation: timer-critical-flash 0.65s ease-in-out infinite;
+}
+
+/* View Fade Transition */
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-view-enter {
+  animation: view-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Smooth Chapter Switch Entrance (Fade-In + Slide-Up) */
+@keyframes chapter-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chapter-section-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-chapter-enter {
+  animation: chapter-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+.animate-chapter-section {
+  animation: chapter-section-enter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+.chapter-delay-1 {
+  animation-delay: 60ms;
+}
+
+.chapter-delay-2 {
+  animation-delay: 120ms;
+}
+
+.chapter-delay-3 {
+  animation-delay: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake,
+  .animate-streak-pop,
+  .animate-timer-critical,
+  .animate-view-enter,
+  .animate-chapter-enter,
+  .animate-chapter-section,
+  .chapter-hover-card,
+  .feature-card-materi,
+  .glossary-flashcard,
+  .option-card-3d {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
